@@ -26,6 +26,8 @@ h2{margin:0;font-size:30px;color:var(--rd);text-shadow:0 0 14px rgba(255,60,60,.
 .row button:disabled{background:#555;color:#aaa}.sec{font-size:12px;letter-spacing:2px;opacity:.6;margin-top:4px}
 #kb{position:absolute;right:14px;bottom:14px;width:72px;height:72px;border-radius:50%;border:3px solid #ffc933;background:#1a1626;color:#f4efe6;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;box-shadow:0 0 14px rgba(255,201,51,.45)}
 #kb.hid{display:none}#kb .kt{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:800 26px system-ui,sans-serif;background:rgba(5,5,10,.62)}
+.lk{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:none;border:0;color:rgba(244,239,230,.45);font-size:12px;letter-spacing:1px;text-decoration:underline;padding:8px 12px;cursor:pointer;white-space:nowrap}
+#bt{width:min(320px,88%);box-sizing:border-box;background:#14121e;color:var(--fg);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px;font:12px/1.3 monospace;-webkit-user-select:text;user-select:text;resize:none}
 #kb.cd{border-color:#555;box-shadow:none}#kb.cd .kt{display:flex}#kb.on{border-color:#27e0c6;box-shadow:0 0 16px rgba(39,224,198,.7)}#kb.on .kt{display:flex;background:rgba(0,40,40,.5);color:#9ffbee}
 </style></head><body>
 <div id="wrap"><canvas id="c"></canvas>
@@ -34,10 +36,11 @@ h2{margin:0;font-size:30px;color:var(--rd);text-shadow:0 0 14px rgba(255,60,60,.
 <button id="kb" class="hid" aria-label="Habilidad"><span id="ki"></span><span class="kt" id="kt"></span></button>
 <div id="menu" class="ov"><h1>CARRETERA<br>ZOMBI</h1><p class="sub">Desliza o toca los lados de la pantalla para cambiar de carril. Disparas solo.</p>
 <div class="st">🪙 <span id="mc"></span> · Récord: <span id="mb"></span> m</div>
-<button class="b" id="bp">▶ JUGAR</button><button class="b s" id="bc">PERSONAJES</button><button class="b s" id="bk">HABILIDADES</button><button class="b s" id="bs">TIENDA / MEJORAS</button></div>
+<button class="b" id="bp">▶ JUGAR</button><button class="b s" id="bc">PERSONAJES</button><button class="b s" id="bk">HABILIDADES</button><button class="b s" id="bs">TIENDA / MEJORAS</button><button class="lk" id="bb">COPIAR / PEGAR PROGRESO</button></div>
 <div id="over" class="ov hid"><h2>FIN DEL JUEGO</h2><div class="st" id="ot"></div>
 <button class="b" id="br">REINTENTAR</button><button class="b s" id="bs2">TIENDA / MEJORAS</button><button class="b s" id="bm">MENÚ</button></div>
 <div id="shop" class="ov hid"><h2 style="color:var(--ac)">TIENDA / MEJORAS</h2><div class="st">🪙 <span id="sc"></span></div><div id="sl"></div><button class="b s" id="sb">VOLVER</button></div>
+<div id="backup" class="ov hid"><h2 style="color:var(--ac)">RESPALDO DE PROGRESO</h2><p class="sub">Copia tu código para guardarlo, o pega uno y pulsa IMPORTAR para restaurar tu progreso.</p><textarea id="bt" rows="6" spellcheck="false"></textarea><button class="b" id="bcp">COPIAR CÓDIGO</button><button class="b s" id="bim">IMPORTAR CÓDIGO</button><div class="st" id="bmsg"></div><button class="b s" id="bx">VOLVER</button></div>
 <div id="skills" class="ov hid"><h2 style="color:var(--ac)">HABILIDADES</h2><div class="st">🪙 <span id="kc"></span></div><div id="kl"></div><button class="b s" id="kv">VOLVER</button></div>
 <div id="chars" class="ov hid"><h2 style="color:var(--ac)">PERSONAJES</h2><div class="st">🪙 <span id="cc"></span></div><div id="cl"></div><button class="b s" id="cb">VOLVER</button></div>
 <div id="pause" class="ov hid"><h2 style="color:var(--ac)">PAUSA</h2><button class="b" id="rp">REANUDAR</button><button class="b s" id="qm">SALIR AL MENÚ</button></div>
@@ -74,12 +77,12 @@ const SFX={shoot(w){w==0?tone(520,.08,'square',.05,160):w==1?tone(700,.05,'squar
 hit(){tone(220,.05,'triangle',.05,110)},kill(){noise(.22,.16,700);tone(160,.2,'sawtooth',.05,50)},coin(){tone(900,.07,'sine',.05,1500)},
 hurt(){noise(.25,.2,500);tone(110,.3,'sawtooth',.1,40)},over(){tone(320,.9,'sawtooth',.1,40);noise(.5,.2,400)},buy(){tone(500,.1,'sine',.07,900)},boom(){noise(.5,.35,500);tone(80,.45,'sawtooth',.14,25)},sizzle(){noise(.3,.18,2500);tone(200,.25,'sawtooth',.08,60)},saw(){tone(260,.45,'sawtooth',.08,1100);noise(.2,.1,3000)},skill(){tone(500,.25,'sine',.08,1300)},slashS(){tone(1200,.12,'sawtooth',.07,300);noise(.1,.2,4000)}};
 /* ---------- estado ---------- */
-let state='menu',time=0,dist=0,spd=9,P,Z=[],B=[],C=[],A=[],acidT=15,acid2T=null,acid2L=0,SW=[],sk={act:0,cd:0,on:-1},ikCd=0,slash=0,PT=[],spawnT=1,shake=0,hurt=0,got=0,shopFrom='menu';
+let state='menu',time=0,dist=0,spd=9,P,Z=[],B=[],C=[],A=[],acidT=15,acid2T=null,acid2L=0,SW=[],sk={act:0,cd:0,on:-1},ikN=3,ikT=0,slash=0,PT=[],spawnT=1,shake=0,hurt=0,got=0,shopFrom='menu';
 const chB=t=>save.ch==t?.5+.25*save.chLv[t]:0;const chR=()=>save.ch==1?.2*save.chLv[1]:0;const maxHP=()=>Math.round(100*(1+chB(1))+save.up.hp*25);
-function reset(){P={l:1,tl:1,hp:maxHP(),inv:0,fire:0,flash:0,leg:0,rc:0};Z=[];B=[];C=[];A=[];acidT=15;acid2T=null;SW=[];sk={act:0,cd:0,on:-1};ikCd=0;slash=0;PT=[];dist=0;spd=9;spawnT=1;shake=0;hurt=0;got=0}
+function reset(){P={l:1,tl:1,hp:maxHP(),inv:0,fire:0,flash:0,leg:0,rc:0};Z=[];B=[];C=[];A=[];acidT=15;acid2T=null;SW=[];sk={act:0,cd:0,on:-1};ikN=3;ikT=0;slash=0;PT=[];dist=0;spd=9;spawnT=1;shake=0;hurt=0;got=0}
 function pt(x,y,n,c,sp,life,r,g,k){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.3+Math.random()),L=life*(.6+Math.random()*.6);PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,l:L,m:L,c,r:r*(.6+Math.random()*.8),g:g||0,k:k||0,a:Math.random()*6,va:(Math.random()-.5)*20})}}
 function spawn(){const n=dist>300&&Math.random()<.3?2:1,ls=[0,1,2].sort(()=>Math.random()-.5);
-for(let i=0;i<n;i++){const r=Math.random(),t=dist>400&&r<.16+Math.min(.12,dist/6000)?2:dist>150&&r<.5?1:0,T=TY[t],hp=Math.ceil(T.hp*(1+dist/350));
+for(let i=0;i<n;i++){const r=Math.random(),t=dist>400&&r<.16+Math.min(.12,dist/6000)?2:dist>150&&r<.5?1:0,T=TY[t],hp=Math.ceil(T.hp*(1+Math.min(dist,2000)/350));
 Z.push({l:ls[i],d:56+i*3,t,hp,mx:hp,fl:0,fn:0,ph:Math.random()*6,id:Math.random()*10})}}
 function shoot(){const w=WP[save.w],dm=w.dmg*(1+save.up.dmg*.2+chB(2))*(sk.act>0&&sk.on===2?1.5:1),x=PX(P.l,1)+22,y=PY+w.mz;
 if(w.pel)for(let i=-1;i<=1;i++)B.push({l:P.l,pd:1.5,d:1.5,vl:i*3,dmg:dm,sh:1});else if(w.rk)B.push({l:P.l,pd:1.5,d:1.5,vl:0,dmg:dm,rk:1});else if(w.sn)B.push({l:P.l,pd:1.5,d:1.5,vl:0,dmg:dm,sn:1,h:0,hl:[],pr:1+Math.floor(save.up.pf/2)});else B.push({l:P.l,pd:1.5,d:1.5,vl:0,dmg:dm});
@@ -97,8 +100,8 @@ if(state!=='play'){dist+=6*dt;if(P)P.leg+=dt*9;shake=Math.max(0,shake-dt*30);hur
 const w=WP[save.w];spd=9+Math.min(9,dist/220);dist+=spd*dt;
 P.l+=(P.tl-P.l)*Math.min(1,dt*14);P.leg+=dt*spd*1.5;P.inv-=dt;P.flash-=dt;P.rc=Math.max(0,P.rc-dt*9);shake=Math.max(0,shake-dt*30);hurt=Math.max(0,hurt-dt*2);
 spawnT-=dt;if(spawnT<=0){spawnT=Math.max(.4,1.25-dist/2000)*(.8+Math.random()*.5);spawn()}
-for(const z of Z){z.d-=(spd+TY[z.t].sp)*dt;z.fl-=dt;z.fn-=dt;z.ph+=dt*(3+TY[z.t].sp*.9);if(z.d<.9&&!z.dead&&save.ch==2&&ikCd<=0){z.dead=1;ikCd=Math.max(0,20-5*save.chLv[2]);slash=.25;SFX.slashS();kill(z)}else if(z.d<.9&&!z.dead&&shielded()){z.dead=1;SFX.hit();pt(PX(P.l,1),PY-60,12,'#6fd8ff',200,.4,3,300)}else if(z.d<.9&&!z.dead){z.dead=1;P.hp-=TY[z.t].dm*(1+dist/2500)*(1-chR());P.inv=.4;hurt=1;shake=11;SFX.hurt();pt(PX(P.l,1),PY-60,14,'#b01818',220,.5,3,400);if(P.hp<=0){P.hp=0;over()}}}
-if(state!=='play')return;ikCd=Math.max(0,ikCd-dt);slash=Math.max(0,slash-dt);sk.cd=Math.max(0,sk.cd-dt);if(sk.act>0){sk.act-=dt;if(sk.act<=0){sk.act=0;sk.on=-1}}if(acid2T!==null){acid2T-=dt;if(acid2T<=0){const ls=[0,1,2].filter(q=>q!=acid2L);A.push({l:ls[Math.floor(Math.random()*2)],d:56,id:Math.random()*9,h:0});acid2T=null}}
+for(const z of Z){z.d-=(spd+TY[z.t].sp)*dt;z.fl-=dt;z.fn-=dt;z.ph+=dt*(3+TY[z.t].sp*.9);if(z.d<.9&&!z.dead&&save.ch==2&&ikN>0){z.dead=1;if(ikN==3)ikT=20-2.5*save.chLv[2];ikN--;slash=.25;SFX.slashS();kill(z)}else if(z.d<.9&&!z.dead&&shielded()){z.dead=1;SFX.hit();pt(PX(P.l,1),PY-60,12,'#6fd8ff',200,.4,3,300)}else if(z.d<.9&&!z.dead){z.dead=1;P.hp-=TY[z.t].dm*(1+dist/2500)*(1-chR());P.inv=.4;hurt=1;shake=11;SFX.hurt();pt(PX(P.l,1),PY-60,14,'#b01818',220,.5,3,400);if(P.hp<=0){P.hp=0;over()}}}
+if(state!=='play')return;slash=Math.max(0,slash-dt);if(save.ch==2&&ikN<3){ikT-=dt;if(ikT<=0){ikN++;ikT=ikN<3?ikT+(20-2.5*save.chLv[2]):0}}sk.cd=Math.max(0,sk.cd-dt);if(sk.act>0){sk.act-=dt;if(sk.act<=0){sk.act=0;sk.on=-1}}if(acid2T!==null){acid2T-=dt;if(acid2T<=0){const ls=[0,1,2].filter(q=>q!=acid2L);A.push({l:ls[Math.floor(Math.random()*2)],d:56,id:Math.random()*9,h:0});acid2T=null}}
 acidT-=dt;if(acidT<=0){const o=-acidT;acidT+=15;acid2L=Math.floor(Math.random()*3);A.push({l:acid2L,d:56,id:Math.random()*9,h:0});acid2T=3-o}
 for(const a of A){a.d-=spd*dt;if(!a.h&&a.d<1.2&&a.d>-1.8&&Math.abs(a.l-P.l)<.62){a.h=1;if(shielded()){SFX.hit();pt(PX(P.l,1),PY-50,10,'#6fd8ff',160,.4,3,200);continue}P.hp-=TY[0].dm*(1+dist/2500)*(1-chR());P.inv=.5;hurt=1;shake=11;SFX.hurt();SFX.sizzle();pt(PX(P.l,1),PY-60,14,'#5fe04a',220,.5,3,400);if(P.hp<=0){P.hp=0;over();return}}}
 A=A.filter(a=>a.d>-3);P.fire-=dt;
@@ -225,9 +228,9 @@ if(hurt>0){const v=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.7);v.addCol
 if(state!=='menu'&&P)hud();cdraw();syncKb()}
 function tx(s,x,y,sz,c,al='left'){ctx.font='800 '+sz+'px system-ui,sans-serif';ctx.textAlign=al;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(s,x,y);ctx.fillStyle=c;ctx.fillText(s,x,y)}
 function hud(){const m=maxHP(),r=P.hp/m;R(12,14,130,16,'rgba(0,0,0,.65)',8);R(14,16,126*r,12,r>.5?'#3fdc6a':r>.25?'#ffc933':'#ff4b4b',6);tx('❤ '+Math.ceil(P.hp)+'/'+m,18,42,13,'#fff');
-tx('🪙 '+(save.coins+got),12,64,16,'#ffd84d');if(save.ch==2)tx(ikCd<=0?'⚔ CORTE: LISTO':'⚔ CORTE: '+Math.ceil(ikCd)+' s',12,84,13,ikCd<=0?'#ff6a6a':'#9a9aa6');tx(Math.floor(dist)+' m',W/2+36,32,22,'#fff','center');tx(WP[save.w].n.toUpperCase(),W/2,H-12,13,'rgba(255,255,255,.6)','center')}
+tx('🪙 '+(save.coins+got),12,64,16,'#ffd84d');if(save.ch==2)tx('⚔ CORTES: '+ikN+'/3'+(ikN<3?' ('+Math.max(0,ikT).toFixed(1)+'s)':''),12,84,13,ikN>0?'#ff6a6a':'#9a9aa6');tx(Math.floor(dist)+' m',W/2+36,32,22,'#fff','center');tx(WP[save.w].n.toUpperCase(),W/2,H-12,13,'rgba(255,255,255,.6)','center')}
 /* ---------- UI ---------- */
-const show=id=>{['menu','over','shop','pause','chars','skills'].forEach(i=>$(i).classList.toggle('hid',i!==id))};
+const show=id=>{['menu','over','shop','pause','chars','skills','backup'].forEach(i=>$(i).classList.toggle('hid',i!==id))};
 function menu(){state='menu';$('pb').classList.add('hid');cdTm.forEach(clearTimeout);cdTxt='';reset();$('mc').textContent=save.coins;$('mb').textContent=save.best;show('menu')}
 function play(){au();reset();state='play';$('pb').classList.remove('hid');show('')}
 function shop(){$('sc').textContent=save.coins;let h='<div class="sec">MEJORAS</div>';
@@ -242,7 +245,7 @@ const openShop=f=>{au();shopFrom=f;shop();show('shop')};
 const CH=[{n:'Superviviente',e:'🖤',p:0},{n:'Leñador / Titán',e:'🪓',p:500},{n:'Asesino / Mercenario',e:'⚔️',p:650}];
 const chCost=l=>[250,450,700,1000][l];
 function chars(){$('cc').textContent=save.coins;let h='';
-CH.forEach((c,i)=>{const o=save.chOwn[i],e=save.ch==i,lv=save.chLv[i],bn=i==0?'Sin bonificación (estadísticas base)':'+'+(50+25*lv)+'% '+(i==1?'vida inicial • '+20*lv+'% reducción de daño':'daño base • Instakill cada '+(20-5*lv)+'s');
+CH.forEach((c,i)=>{const o=save.chOwn[i],e=save.ch==i,lv=save.chLv[i],bn=i==0?'Sin bonificación (estadísticas base)':'+'+(50+25*lv)+'% '+(i==1?'vida inicial • '+20*lv+'% reducción de daño':'daño base • Corte Instakill cada '+(20-2.5*lv)+'s (máx. 3 cargas)');
 let ub='';if(i>0)ub=lv>=4?'<button disabled>MEJORA 4/4</button>':`<button data-cu="${i}" ${!o||save.coins<chCost(lv)?'disabled':''}>MEJORAR ${lv}/4 · 🪙${chCost(lv)}</button>`;
 h+=`<div class="row"><div><b>${c.e} ${c.n}</b>${e?' <small>(en uso)</small>':''}<br><small>${bn}</small>${i>0?'<br><small>Mejora: '+lv+'/4</small>':''}</div><div class="bt"><button data-cb="${i}" ${e||(!o&&save.coins<c.p)?'disabled':''}>${e?'EQUIPADO':o?'EQUIPAR':'COMPRAR · 🪙'+c.p}</button>${ub}</div></div>`});
 $('cl').innerHTML=h}
@@ -273,6 +276,14 @@ if(kb!=null){const i=+kb;if(save.skOwn[i])save.sk=i;else if(save.coins>=SKI[i].p
 else if(ku!=null){const i=+ku,l=save.skLv[i];if(save.skOwn[i]&&l<3&&save.coins>=skUp(l)){save.coins-=skUp(l);save.skLv[i]++;SFX.buy()}}
 persist();skills()};
 $('bk').onclick=()=>{au();skills();show('skills')};$('kv').onclick=()=>{au();menu()};
+const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(save))));
+function importSave(o){const d={coins:0,best:0,w:0,own:[1,0,0,0,0],up:{hp:0,dmg:0,rt:0,pf:0},mute:0,ch:0,chOwn:[1,0,0],chLv:[0,0,0],sk:-1,skOwn:[0,0,0],skLv:[0,0,0]};save=Object.assign(d,o);save.up=Object.assign({hp:0,dmg:0,rt:0,pf:0},save.up);
+while(!Array.isArray(save.own)||save.own.length<5)save.own=(Array.isArray(save.own)?save.own:[1]).concat([0,0,0,0,0]).slice(0,5);
+if(!Array.isArray(save.chOwn)||save.chOwn.length<3)save.chOwn=[1,0,0];if(!Array.isArray(save.chLv)||save.chLv.length<3)save.chLv=[0,0,0];if(!Array.isArray(save.skOwn)||save.skOwn.length<3)save.skOwn=[0,0,0];if(!Array.isArray(save.skLv)||save.skLv.length<3)save.skLv=[0,0,0];
+if(typeof save.sk!=='number')save.sk=-1;if(save.w>4||save.w<0)save.w=0;persist();$('mu').textContent=save.mute?'🔇':'🔊'}
+$('bb').onclick=()=>{au();$('bt').value=enc();$('bmsg').textContent='';show('backup')};$('bx').onclick=()=>{au();menu()};
+$('bcp').onclick=async()=>{const t=$('bt');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}$('bmsg').textContent=ok?'¡Código copiado!':'Selecciona el texto y cópialo manualmente.'};
+$('bim').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('bt').value.trim()))));if(!o||typeof o!=='object'||typeof o.coins!=='number')throw 0;importSave(o);$('bmsg').textContent='¡Progreso importado!'}catch(e){$('bmsg').textContent='Código no válido.'}};
 $('bp').onclick=play;$('br').onclick=play;$('bs').onclick=()=>openShop('menu');$('bs2').onclick=()=>openShop('over');$('bm').onclick=menu;
 $('sb').onclick=()=>{au();if(shopFrom=='over'){show('over')}else menu()};
 $('mu').onclick=()=>{au();save.mute=save.mute?0:1;$('mu').textContent=save.mute?'🔇':'🔊';persist()};
