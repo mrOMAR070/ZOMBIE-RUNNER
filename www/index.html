@@ -1,37 +1,91 @@
-                          name: Crear APK Android
-on:
-  push:
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-      - name: Aceptar licencias Android SDK
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-      - name: Instalar Capacitor y generar Android
-        run: |
-          npm init -y
-          npm install @capacitor/core@6.1.2 @capacitor/cli@6.1.2 @capacitor/android@6.1.2
-          npx cap init "Carretera Zombi" "com.mromar.carreterazombi" --web-dir www
-          npx cap add android
-          npx cap sync android
-      - name: Compilar APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-      - name: Subir APK listo
-        uses: actions/upload-artifact@v4
-        with:
-          name: Carretera-Zombi-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Carretera Zombi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{--bg:#0b0a12;--fg:#f4efe6;--ac:#ffc933;--rd:#ff4b4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,html,body,canvas,button{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html,body,canvas,#wrap{background:#0d1117!important}
+html{height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none}
+#wrap{position:relative;height:100%;width:100%;max-width:520px;margin:0 auto}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:rgba(8,6,16,.84);text-align:center;z-index:2}
+.hid{display:none!important}
+h1{font-size:44px;line-height:1;margin:0;color:var(--ac);text-shadow:0 3px 0 #7a2a00;letter-spacing:2px;font-weight:900}
+h2{margin:0;font-size:30px;color:var(--rd);font-weight:900}
+.sub{margin:0;opacity:.85;font-size:14px;max-width:280px}
+.st{font-weight:700;color:var(--ac);font-size:17px}
+.b{width:min(280px,80%);padding:15px;border:0;border-radius:14px;font-size:18px;font-weight:800;color:#2a1600;background:#ffb833;box-shadow:0 4px 0 #8a4a00}
+.b:active{transform:translateY(3px)}
+.b.s{background:#464b63;color:var(--fg);box-shadow:0 4px 0 #1c1e2e}
+.ic{position:absolute;top:14px;right:12px;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);font-size:20px;color:#fff;z-index:5}
+#sl{width:100%;max-width:400px;overflow-y:auto;max-height:56%;display:flex;flex-direction:column;gap:8px;text-align:left}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 12px}
+.row small{opacity:.75}.row button{min-width:92px;padding:10px;border:0;border-radius:10px;font-weight:800;background:var(--ac);color:#2a1600}
+.row button:disabled{background:#555;color:#aaa}.sec{font-size:12px;letter-spacing:2px;opacity:.6;margin-top:4px}
+</style></head><body>
+<div id="wrap"><canvas id="c"></canvas>
+<button class="ic" id="mu">🔊</button>
+<button class="ic hid" id="pb" style="right:62px">⏸</button>
+<div id="menu" class="ov"><h1>CARRETERA<br>ZOMBI</h1><p class="sub">Desliza o toca los lados de la pantalla para cambiar de carril. Disparas solo.</p>
+<div class="st">🪙 <span id="mc">0</span> · Récord: <span id="mb">0</span> m</div>
+<button class="b" id="bp">▶ JUGAR</button><button class="b s" id="bs">TIENDA / MEJORAS</button></div>
+<div id="over" class="ov hid"><h2>FIN DEL JUEGO</h2><div class="st" id="ot"></div>
+<button class="b" id="br">REINTENTAR</button><button class="b s" id="bs2">TIENDA / MEJORAS</button><button class="b s" id="bm">MENÚ</button></div>
+<div id="shop" class="ov hid"><h2 style="color:var(--ac)">TIENDA / MEJORAS</h2><div class="st">🪙 <span id="sc">0</span></div><div id="sl"></div><button class="b s" id="sb">VOLVER</button></div>
+<div id="pause" class="ov hid"><h2 style="color:var(--ac)">PAUSA</h2><button class="b" id="rp">REANUDAR</button><button class="b s" id="qm">SALIR AL MENÚ</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d',{alpha:false});
+const hs=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let W=360,H=640,HY=190,PY=545,LW=92,F=12,sc=1;
+function rs(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const nw=Math.round(r.width),nh=Math.round(r.height);if(cv.width!==nw)cv.width=nw;if(cv.height!==nh)cv.height=nh;sc=r.width/W;H=r.height/sc;HY=Math.round(H*.29);PY=H-100}
+const S=d=>F/(F+d),PX=(l,s)=>W/2+(l-1)*LW*s,PYY=s=>HY+(PY-HY)*s;
+const E=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,7);ctx.fill()};
+const R=(x,y,w,h,c,r=0)=>{ctx.fillStyle=c;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill()};
+const WP=[{n:'Pistola',d:'Disparo equilibrado',dmg:10,rate:.28,price:0,mz:-114},
+{n:'Subfusil',d:'Cadencia altísima, menos daño',dmg:4.5,rate:.085,price:350,mz:-126},
+{n:'Escopeta',d:'3 perdigones, alcanza carriles vecinos',dmg:18,rate:.8,price:750,pel:1,mz:-138}];
+const UP=[['hp','Resistencia',70,l=>'Vida máx: '+(100+l*25)],['dmg','Daño de Bala',80,l=>'+'+l*20+'% de daño'],['rt','Cadencia',75,l=>'+'+l*12+'% de cadencia']];
+const TY=[{n:'walker',hp:24,sp:3,dm:18,sz:1,w:38,sk:'#8fae7a',sh:'#5b4a6b',pn:'#3a3d4a',ey:'#ff3b3b',cn:2},
+{n:'runner',hp:14,sp:8,dm:14,sz:.95,w:32,sk:'#b4c27a',sh:'#a84a2d',pn:'#2c2f36',ey:'#ffe03b',cn:2},
+{n:'tank',hp:90,sp:2,dm:35,sz:1.4,w:54,sk:'#6f8f72',sh:'#4a2f5e',pn:'#262431',ey:'#ff7a1a',cn:5}];
+let save={coins:0,best:0,w:0,own:[1,0,0],up:{hp:0,dmg:0,rt:0},mute:0};
+try{const s=JSON.parse(localStorage.getItem('carreteraZombi')||'null');if(s)save=Object.assign(save,s)}catch(e){}
+const persist=()=>{try{localStorage.setItem('carreteraZombi',JSON.stringify(save))}catch(e){}};
+let AC,nb;
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+function tone(f,d,ty='square',v=.06,f2=0){if(save.mute||!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
+function noise(d,v=.15,fr=1200){if(save.mute||!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;f.type='lowpass';f.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t);s.stop(t+d)}
+const SFX={shoot(w){w==0?tone(520,.08,'square',.05,160):w==1?tone(700,.05,'square',.035,300):(noise(.2,.28,1800),tone(120,.16,'sawtooth',.1,40))},
+hit(){tone(220,.05,'triangle',.05,110)},kill(){noise(.22,.16,700);tone(160,.2,'sawtooth',.05,50)},coin(){tone(900,.07,'sine',.05,1500)},
+hurt(){noise(.25,.2,500);tone(110,.3,'sawtooth',.1,40)},over(){tone(320,.9,'sawtooth',.1,40);noise(.5,.2,400)},buy(){tone(500,.1,'sine',.07,900)}};
+let state='menu',time=0,dist=0,spd=9,P,Z=[],B=[],C=[],PT=[],spawnT=1,shake=0,hurt=0,got=0,shopFrom='menu';
+const maxHP=()=>100+save.up.hp*25;
+function reset(){P={l:1,tl:1,hp:maxHP(),inv:0,fire:0,flash:0,leg:0,rc:0};Z=[];B=[];C=[];PT=[];dist=0;spd=9;spawnT=1;shake=0;hurt=0;got=0}
+function pt(x,y,n,c,sp,life,r,g,k){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.3+Math.random()),L=life*(.6+Math.random()*.6);PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,l:L,m:L,c,r:r*(.6+Math.random()*.8),g:g||0,k:k||0,a:Math.random()*6,va:(Math.random()-.5)*20})}}
+function spawn(){const n=dist>300&&Math.random()<.3?2:1,ls=[0,1,2].sort(()=>Math.random()-.5);
+for(let i=0;i<n;i++){const r=Math.random(),t=dist>400&&r<.16+Math.min(.12,dist/6000)?2:dist>150&&r<.5?1:0,T=TY[t],hp=Math.ceil(T.hp*(1+dist/350));
+Z.push({l:ls[i],d:56+i*3,t,hp,mx:hp,fl:0,fn:0,ph:Math.random()*6,id:Math.random()*10})}}
+function shoot(){const w=WP[save.w],dm=w.dmg*(1+save.up.dmg*.2),x=PX(P.l,1)+22,y=PY+w.mz;
+if(w.pel)for(let i=-1;i<=1;i++)B.push({l:P.l,pd:1.5,d:1.5,vl:i*3,dmg:dm,sh:1});else B.push({l:P.l,pd:1.5,d:1.5,vl:0,dmg:dm});
+P.flash=.07;P.rc=1;SFX.shoot(save.w);if(w.pel)shake=Math.max(shake,7);
+PT.push({x:x+8,y:y+30,vx:60+Math.random()*70,vy:-130-Math.random()*60,l:.7,m:.7,c:'#e8b84a',r:3,g:520,k:2,a:0,va:14});
+pt(x,y,w.pel?8:4,'#ffd36a',160,.18,2,0,1)}
+function kill(z){const T=TY[z.t],s=S(z.d),x=PX(z.l,s),y=PYY(s)-45*s*T.sz;SFX.kill();
+pt(x,y,22*T.sz|0,'#7fc06a',200*s+60,.6,3.5,400);pt(x,y,10,'#b01818',160,.5,3,400);pt(x,y,6,'#555',60,.8,8,-30);
+for(let i=0;i<T.cn;i++)C.push({l:z.l+(Math.random()-.5)*.4,d:z.d+i*.8,id:Math.random()*9});shake=Math.max(shake,z.t==2?6:2.5)}
+function over(){state='over';$('pb').classList.add('hid');SFX.over();shake=0;save.coins+=got;if(dist>save.best)save.best=Math.floor(dist);persist();
+setTimeout(()=>{if(state=='over'){$('ot').innerHTML='Distancia: '+Math.floor(dist)+' m<br>Monedas ganadas: +'+got+' 🪙<br>Récord: '+save.best+' m';$('over').classList.remove('hid')}},800)}
+function update(dt){if(state==='over'||state==='pause'||state==='count')return;time+=dt;
+for(const p of PT){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.l-=dt;p.a+=p.va*dt}PT=PT.filter(p=>p.l>0);
+if(state!=='play'){dist+=6*dt;if(P)P.leg+=dt*9;shake=Math.max(0,shake-dt*30);hurt=Math.max(0,hurt-dt*2);return}
+const w=WP[save.w];spd=9+Math.min(9,dist/220);dist+=spd*dt;
+P.l+=(P.tl-P.l)*Math.min(1,dt*14);P.leg+=dt*spd*1.5;P.inv-=dt;P.flash-=dt;P.rc=Math.max(0,P.rc-dt*9);shake=Math.max(0,shake-dt*30);hurt=Math.max(0,hurt-dt*2);
+spawnT-=dt;if(spawnT<=0){spawnT=Math.max(.4,1.25-dist/2000)*(.8+Math.random()*.5);spawn()}
+for(const z of Z){z.d-=(spd+TY[z.t].sp)*dt;z.fl-=dt;z.fn-=dt;z.ph+=dt*(3+TY[z.t].sp*.9);if(z.d<.9&&!z.dead){z.dead=1;P.hp-=Math.round(TY[z.t].dm*(1+dist/2500));P.inv=.4;hurt=1;shake=11;SFX.hurt();pt(PX(P.l,1),PY-60,14,'#b01818',220,.5,3,400);if(P.hp<=0){P.hp=0;over()}}}
+if(state!=='play')return;P.fire-=dt;
+if(P.fire<=0&&Z.some(z=>!z.dead&&z.d<48&&z.d>1.5&&(Math.abs(z.l-P.tl)<.6||(w.pel&&z.d<26&&Math.abs(z.l-P.tl)<1.6)))){shoot();P.fire=w.rate/(1+save.up.rt*.12)}
+for(const b of B){b.pd=b.d;b.d+=85*dt;b.l+=b.vl*dt;if(b.d>(b.sh?30:70))b.x=1;
+  
