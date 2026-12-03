@@ -18,7 +18,7 @@ jobs:
       - name: Instalar Capacitor y generar Android
         run: |
           npm init -y
-          npm install capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Carretera Zombi" "com.mromar.carreterazombi" --web-dir www
           npx cap add android
           npx cap sync android
