@@ -49,6 +49,7 @@ h2{margin:0;font-size:30px;color:var(--rd);text-shadow:0 0 14px rgba(255,60,60,.
 <div id="pause" class="ov hid"><h2 style="color:var(--ac)">PAUSA</h2><button class="b" id="rp">REANUDAR</button><button class="b s" id="qm">SALIR AL MENÚ</button></div>
 </div>
 <script>
+import os, requests
 const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d',{alpha:false,desynchronized:false});
 const hs=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
