@@ -71,6 +71,7 @@ let save={coins:0,best:0,w:0,own:[1,0,0,0,0],up:{hp:0,dmg:0,rt:0,pf:0},mute:0,ch
 try{const s=JSON.parse(localStorage.getItem('carreteraZombi')||'null');if(s)save=Object.assign(save,s)}catch(e){}
 save.up=Object.assign({hp:0,dmg:0,rt:0,pf:0},save.up);const padN=(a,n)=>{a=Array.isArray(a)?a.slice(0,n):[];while(a.length<n)a.push(0);return a};save.chOwn=padN(save.chOwn,5);save.chOwn[0]=1;save.chLv=padN(save.chLv,5);const pad4=a=>{a=Array.isArray(a)?a.slice(0,4):[];while(a.length<4)a.push(0);return a};save.skOwn=pad4(save.skOwn);save.skLv=pad4(save.skLv);if(typeof save.sk!=='number')save.sk=-1;while(save.own.length<5)save.own.push(0);if(save.w>4)save.w=0;
 const persist=()=>{try{localStorage.setItem('carreteraZombi',JSON.stringify(save))}catch(e){}};
+python -c '
 /* ---------- audio ---------- */
 let AC,nb;
 function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
