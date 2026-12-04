@@ -1,4 +1,3 @@
-python -c '
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Carretera Zombi</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -49,7 +48,6 @@ h2{margin:0;font-size:30px;color:var(--rd);text-shadow:0 0 14px rgba(255,60,60,.
 <div id="pause" class="ov hid"><h2 style="color:var(--ac)">PAUSA</h2><button class="b" id="rp">REANUDAR</button><button class="b s" id="qm">SALIR AL MENÚ</button></div>
 </div>
 <script>
-from dotenv import load_dotenv
 const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d',{alpha:false,desynchronized:false});
 const hs=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -484,10 +482,10 @@ if(u){const pf=u=='pf',x=pf?[0,0,100]:UP.find(a=>a[0]==u),c=upCost(x[2],save.up[
 else if(w!=null){if(save.own[w])save.w=+w;else if(save.coins>=WP[w].price){save.coins-=WP[w].price;save.own[w]=1;save.w=+w;SFX.buy()}}
 persist();shop()};
 const openShop=f=>{au();shopFrom=f;shop();show('shop')};
-const CH=[{n:'Superviviente',e:'🖤',p:0},{n:'Robot Unit-B',e:'🤖',p:450},{n:'Asesino / Mercenario',e:'⚔️',p:950},{n:'Dr. Evil',e:'🧪',p:1100},{n:'Leñador / Titán',e:'🪓',p:1800}];
+const CH=[{n:'Superviviente',e:'🖤',p:0},{n:'Leñador / Titán',e:'🪓',p:800},{n:'Asesino / Mercenario',e:'⚔️',p:950},{n:'Dr. Evil',e:'🧪',p:1100},{n:'Robot Unit-B',e:'🤖',p:1200}];
 const chCost=l=>[250,450,700,1000,1350][l]+300*(l+1);
 function chars(){$('cc').textContent=save.coins;let h='';
-CH.forEach((c,i)=>{const o=save.chOwn[i],e=save.ch==i,lv=save.chLv[i],isRobot=(c.n==='Robot Unit-B'),isLumberjack=(c.n==='Leñador / Titán'),bn=i==0?'Sin bonificación (estadísticas base)':isRobot?'+'+(50+25*lv)+'% vida inicial • '+Math.min(90,20*lv)+'% reducción de daño':isLumberjack?'Débil al ácido (x2 de daño) · Dron de Cacería 10 s · Enfriamiento '+(30-lv*2.5)+' s':i==3?'Inmune al ácido · Bala ácida: +'+(20+10*lv)+'% de daño (+20% extra a tanques)':i==2?'Daño base '+(200+25*lv)+'% (x'+(2+.25*lv).toFixed(2)+') • Corte Instakill cada '+(20-2.5*lv)+'s (máx. 3 cargas)':'+'+(50+25*lv)+'% daño base';
+CH.forEach((c,i)=>{const o=save.chOwn[i],e=save.ch==i,lv=save.chLv[i],bn=i==0?'Sin bonificación (estadísticas base)':i==3?'Inmune al ácido · Bala ácida: +'+(20+10*lv)+'% de daño (+20% extra a tanques)':i==4?'Débil al ácido (x2 de daño) · Dron de Cacería 10 s · Enfriamiento '+(30-lv*2.5)+' s':i==2?'Daño base '+(200+25*lv)+'% (x'+(2+.25*lv).toFixed(2)+') • Corte Instakill cada '+(20-2.5*lv)+'s (máx. 3 cargas)':'+'+(50+25*lv)+'% '+(i==1?'vida inicial • '+Math.min(90,20*lv)+'% reducción de daño':'daño base • Corte Instakill cada '+(20-2.5*lv)+'s (máx. 3 cargas)');
 let ub='';if(i>0)ub=lv>=5?'<button disabled>MEJORA 5/5</button>':`<button data-cu="${i}" ${!o||save.coins<chCost(lv)?'disabled':''}>MEJORAR ${lv}/5 · 🪙${chCost(lv)}</button>`;
 h+=`<div class="row"><div><b>${c.e} ${c.n}</b>${e?' <small>(en uso)</small>':''}<br><small>${bn}</small>${i>0?'<br><small>Mejora: '+lv+'/5</small>':''}</div><div class="bt"><button data-cb="${i}" ${e||(!o&&save.coins<c.p)?'disabled':''}>${e?'EQUIPADO':o?'EQUIPAR':'COMPRAR · 🪙'+c.p}</button>${ub}</div></div>`});
 $('cl').innerHTML=h}
