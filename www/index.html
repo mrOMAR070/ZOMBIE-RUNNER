@@ -482,11 +482,11 @@ if(u){const pf=u=='pf',x=pf?[0,0,100]:UP.find(a=>a[0]==u),c=upCost(x[2],save.up[
 else if(w!=null){if(save.own[w])save.w=+w;else if(save.coins>=WP[w].price){save.coins-=WP[w].price;save.own[w]=1;save.w=+w;SFX.buy()}}
 persist();shop()};
 const openShop=f=>{au();shopFrom=f;shop();show('shop')};
-const CH=[{n:'Superviviente',e:'🖤',p:0},{n:'Leñador / Titán',e:'🪓',p:1500},{n:'Asesino / Mercenario',e:'⚔️',p:950},{n:'Dr. Evil',e:'🧪',p:1100},{n:'Robot Unit-B',e:'🤖',p:450}];
-const chCost=(l,i=save.ch)=>([250,450,700,1000,1350][l]+300*(l+1))*(i===1?1.5:i===4?0.6:1)|0;
+const CH=[{n:'Superviviente',e:'🖤',p:0},{n:'Leñador / Titán',e:'🪓',p:800},{n:'Asesino / Mercenario',e:'⚔️',p:950},{n:'Dr. Evil',e:'🧪',p:1100},{n:'Robot Unit-B',e:'🤖',p:1200}];
+const chCost=l=>[250,450,700,1000,1350][l]+300*(l+1);
 function chars(){$('cc').textContent=save.coins;let h='';
-[0,4,2,3,1].forEach(i=>{const c=CH[i];const o=save.chOwn[i],e=save.ch==i,lv=save.chLv[i],bn=i==0?'Sin bonificación (estadísticas base)':i==3?'Inmune al ácido · Bala ácida: +'+(20+10*lv)+'% de daño (+20% extra a tanques)':i==4?'Débil al ácido (x2 de daño) · Dron de Cacería 10 s · Enfriamiento '+(30-lv*2.5)+' s':i==2?'Daño base '+(200+25*lv)+'% (x'+(2+.25*lv).toFixed(2)+') • Corte Instakill cada '+(20-2.5*lv)+'s (máx. 3 cargas)':'+'+(50+25*lv)+'% '+(i==1?'vida inicial • '+Math.min(90,20*lv)+'% reducción de daño':'daño base • Corte Instakill cada '+(20-2.5*lv)+'s (máx. 3 cargas)');
-let ub='';if(i>0)ub=lv>=5?'<button disabled>MEJORA 5/5</button>':`<button data-cu="${i}" ${!o||save.coins<chCost(lv,i)?'disabled':''}>MEJORAR ${lv}/5 · 🪙${chCost(lv,i)}</button>`;
+CH.forEach((c,i)=>{const o=save.chOwn[i],e=save.ch==i,lv=save.chLv[i],bn=i==0?'Sin bonificación (estadísticas base)':i==3?'Inmune al ácido · Bala ácida: +'+(20+10*lv)+'% de daño (+20% extra a tanques)':i==4?'Débil al ácido (x2 de daño) · Dron de Cacería 10 s · Enfriamiento '+(30-lv*2.5)+' s':i==2?'Daño base '+(200+25*lv)+'% (x'+(2+.25*lv).toFixed(2)+') • Corte Instakill cada '+(20-2.5*lv)+'s (máx. 3 cargas)':'+'+(50+25*lv)+'% '+(i==1?'vida inicial • '+Math.min(90,20*lv)+'% reducción de daño':'daño base • Corte Instakill cada '+(20-2.5*lv)+'s (máx. 3 cargas)');
+let ub='';if(i>0)ub=lv>=5?'<button disabled>MEJORA 5/5</button>':`<button data-cu="${i}" ${!o||save.coins<chCost(lv)?'disabled':''}>MEJORAR ${lv}/5 · 🪙${chCost(lv)}</button>`;
 h+=`<div class="row"><div><b>${c.e} ${c.n}</b>${e?' <small>(en uso)</small>':''}<br><small>${bn}</small>${i>0?'<br><small>Mejora: '+lv+'/5</small>':''}</div><div class="bt"><button data-cb="${i}" ${e||(!o&&save.coins<c.p)?'disabled':''}>${e?'EQUIPADO':o?'EQUIPAR':'COMPRAR · 🪙'+c.p}</button>${ub}</div></div>`});
 $('cl').innerHTML=h}
 $('cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;au();const cb=b.dataset.cb,cu=b.dataset.cu;
